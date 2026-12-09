@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>HTML Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--line:#26364e;--text:#edf3ff;--muted:#9aabc3;--accent:#60a5fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,Arial,sans-serif}
+header{padding:18px 5%;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h1{font-size:21px;margin:0}header p{color:var(--muted);margin:4px 0 0;font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;padding:12px 5%}
+button,.file-label{border:1px solid var(--line);border-radius:9px;background:#1b2b43;color:var(--text);padding:10px 13px;cursor:pointer;font:inherit}
+button.primary{background:#2563eb;border-color:#2563eb}button:hover,.file-label:hover{filter:brightness(1.15)}
+main{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 5% 22px;min-height:70vh}
+.pane{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.pane h2{font-size:14px;margin:0;padding:12px 14px;border-bottom:1px solid var(--line);color:#c9d8ee}
+textarea{width:100%;flex:1;min-height:55vh;resize:vertical;background:#080e19;color:#dceafe;border:0;padding:16px;outline:none;font:13px/1.65 ui-monospace,monospace;direction:ltr;text-align:left;tab-size:2}
+iframe{width:100%;flex:1;min-height:55vh;background:white;border:0}
+footer{padding:0 5% 20px;color:var(--muted);font-size:12px}
+input[type=file]{display:none}
+@media(max-width:760px){main{grid-template-columns:1fr}.pane textarea,.pane iframe{min-height:48vh}header{align-items:flex-start}}
+</style>
+</head>
+<body>
+<header><div><h1>HTML Studio</h1><p>اكتب كود HTML، عاينه مباشرة، واحفظه على جهازك.</p></div></header>
+<div class="actions">
+<button class="primary" id="download">حفظ HTML على الهاتف</button>
+<label class="file-label" for="upload">فتح ملف HTML</label><input id="upload" type="file" accept=".html,.htm,text/html">
+<button id="new">ملف جديد</button><button id="refresh">تحديث المعاينة</button>
+</div>
+<main>
+<section class="pane"><h2>محرر HTML</h2><textarea id="editor" spellcheck="false" aria-label="محرر HTML"></textarea></section>
+<section class="pane"><h2>المعاينة المباشرة</h2><iframe id="preview" title="معاينة الصفحة" sandbox="allow-scripts allow-forms"></iframe></section>
+</main>
+<footer>الحفظ على الهاتف ينزّل ملفاً بصيغة .html. هذه النسخة لا ترفع الملفات تلقائياً إلى GitHub؛ يمكنك إضافة ملفاتك إلى المستودع من GitHub.</footer>
+<script>
+const starter = `<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>صفحتي الأولى</title></head>
+<body>
+  <h1>مرحباً بك!</h1>
+  <p>ابدأ بتعديل هذا الملف.</p>
+</body>
+</html>`;
+const editor=document.getElementById('editor'),preview=document.getElementById('preview');
+editor.value=localStorage.getItem('html-studio-code')||starter;
+function render(){preview.srcdoc=editor.value;try{localStorage.setItem('html-studio-code',editor.value)}catch(e){}}
+editor.addEventListener('input',render);
+document.getElementById('refresh').onclick=render;
+document.getElementById('new').onclick=()=>{if(confirm('هل تريد بدء ملف جديد؟')){editor.value=starter;render()}};
+document.getElementById('download').onclick=()=>{const blob=new Blob([editor.value],{type:'text/html;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='my-page.html';a.click();URL.revokeObjectURL(url)};
+document.getElementById('upload').onchange=async e=>{const f=e.target.files[0];if(f){editor.value=await f.text();render()}e.target.value=''};
+render();
+</script>
+</body></html>
